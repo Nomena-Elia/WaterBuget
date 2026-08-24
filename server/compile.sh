@@ -1,0 +1,1 @@
+javac  -d ./bin --source-path ./src $(find ./src -name "*.java")

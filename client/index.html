@@ -1,0 +1,1158 @@
+<!doctype html>
+<html lang="en">
+
+<head>
+    <meta charset="utf-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1">
+    <title>5L · 8L — animated solution</title>
+    <link rel="preconnect" href="https://fonts.googleapis.com">
+    <link
+        href="https://fonts.googleapis.com/css2?family=IBM+Plex+Mono:wght@400;500;600;700&family=IBM+Plex+Sans:wght@400;500;600&family=IBM+Plex+Sans+Condensed:wght@600;700&display=swap"
+        rel="stylesheet">
+    <style>
+        :root {
+            --bg: #0A1220;
+            --bg2: #0D1830;
+            --grid: #16283f;
+            --panel: #0F1C30;
+            --panel-line: #1E3350;
+            --glass: #7E97AF;
+            --glass-dim: #3E546C;
+            --water-deep: #0A4A73;
+            --water-mid: #1786C0;
+            --water-light: #6FD3FF;
+            --amber: #E8A33D;
+            --text: #E7EEF6;
+            --text-dim: #7C93AC;
+            --ok: #34D399;
+            --ease: cubic-bezier(.35, 1.15, .55, 1);
+        }
+
+        * {
+            box-sizing: border-box;
+        }
+
+        html,
+        body {
+            margin: 0;
+            height: 100%;
+        }
+
+        body {
+            background:
+                radial-gradient(1100px 500px at 50% -10%, #122240 0%, var(--bg) 55%),
+                var(--bg);
+            color: var(--text);
+            font-family: 'IBM Plex Sans', sans-serif;
+            min-height: 100vh;
+            display: flex;
+            flex-direction: column;
+            align-items: center;
+            padding: 28px 16px 40px;
+        }
+
+        .wrap {
+            width: 100%;
+            max-width: 980px;
+        }
+
+        /* header */
+        header {
+            display: flex;
+            justify-content: space-between;
+            align-items: flex-end;
+            gap: 16px;
+            flex-wrap: wrap;
+            border-bottom: 1px solid var(--panel-line);
+            padding-bottom: 14px;
+            margin-bottom: 18px;
+        }
+
+        .title-block .eyebrow {
+            font-family: 'IBM Plex Mono', monospace;
+            font-size: 11px;
+            letter-spacing: .14em;
+            color: var(--text-dim);
+            text-transform: uppercase;
+        }
+
+        h1 {
+            font-family: 'IBM Plex Sans Condensed', sans-serif;
+            font-weight: 700;
+            font-size: 26px;
+            margin: 4px 0 0;
+            letter-spacing: .01em;
+        }
+
+        h1 .cap {
+            color: var(--water-light);
+        }
+
+        .goal-badge {
+            font-family: 'IBM Plex Mono', monospace;
+            font-size: 13px;
+            background: var(--panel);
+            border: 1px solid var(--panel-line);
+            border-radius: 8px;
+            padding: 8px 12px;
+            display: flex;
+            align-items: center;
+            gap: 8px;
+            color: var(--text-dim);
+        }
+
+        .goal-badge b {
+            color: var(--ok);
+            font-size: 15px;
+        }
+
+        .goal-badge input {
+            width: 44px;
+            background: transparent;
+            border: none;
+            color: var(--ok);
+            font-family: inherit;
+            font-size: 15px;
+            font-weight: 700;
+            text-align: center;
+        }
+
+        /* controls */
+        .controls {
+            display: flex;
+            align-items: center;
+            gap: 10px;
+            flex-wrap: wrap;
+            margin-bottom: 18px;
+        }
+
+        .btn {
+            font-family: 'IBM Plex Mono', monospace;
+            font-size: 12px;
+            background: var(--panel);
+            border: 1px solid var(--panel-line);
+            color: var(--text);
+            padding: 8px 12px;
+            border-radius: 8px;
+            cursor: pointer;
+            display: inline-flex;
+            align-items: center;
+            gap: 6px;
+            transition: border-color .15s, transform .1s;
+        }
+
+        .btn:hover {
+            border-color: var(--water-mid);
+        }
+
+        .btn:active {
+            transform: scale(.96);
+        }
+
+        .btn.primary {
+            background: var(--water-mid);
+            border-color: var(--water-mid);
+            color: #04121c;
+            font-weight: 600;
+        }
+
+        .btn.primary:hover {
+            background: var(--water-light);
+            border-color: var(--water-light);
+        }
+
+        .btn:disabled {
+            opacity: .35;
+            cursor: not-allowed;
+        }
+
+        .step-count {
+            font-family: 'IBM Plex Mono', monospace;
+            font-size: 12px;
+            color: var(--text-dim);
+            margin-left: 4px;
+        }
+
+        .speed-wrap {
+            display: flex;
+            align-items: center;
+            gap: 8px;
+            font-family: 'IBM Plex Mono', monospace;
+            font-size: 11px;
+            color: var(--text-dim);
+            margin-left: auto;
+        }
+
+        input[type=range] {
+            accent-color: var(--water-mid);
+            width: 110px;
+        }
+
+        /* stage */
+        .stage-card {
+            background:
+                linear-gradient(180deg, rgba(255, 255, 255, .015), transparent 40%),
+                var(--panel);
+            border: 1px solid var(--panel-line);
+            border-radius: 14px;
+            padding: 6px 6px 0;
+            overflow: hidden;
+            position: relative;
+        }
+
+        .stage-card::before {
+            content: "";
+            position: absolute;
+            inset: 0;
+            background-image:
+                linear-gradient(var(--grid) 1px, transparent 1px),
+                linear-gradient(90deg, var(--grid) 1px, transparent 1px);
+            background-size: 28px 28px;
+            opacity: .5;
+            pointer-events: none;
+        }
+
+        svg.stage {
+            display: block;
+            width: 100%;
+            height: auto;
+            position: relative;
+        }
+
+        .liter-label {
+            font-family: 'IBM Plex Mono', monospace;
+            font-weight: 600;
+        }
+
+        .jug-name {
+            font-family: 'IBM Plex Sans Condensed', sans-serif;
+            font-weight: 700;
+            letter-spacing: .04em;
+        }
+
+        .reading {
+            display: flex;
+            justify-content: space-around;
+            padding: 2px 24px 16px;
+            position: relative;
+        }
+
+        .reading .box {
+            text-align: center;
+        }
+
+        .reading .val {
+            font-family: 'IBM Plex Mono', monospace;
+            font-weight: 700;
+            font-size: 34px;
+            line-height: 1;
+            color: var(--water-light);
+            font-variant-numeric: tabular-nums;
+        }
+
+        .reading .val.hit {
+            color: var(--ok);
+        }
+
+        .reading .lab {
+            font-size: 11px;
+            color: var(--text-dim);
+            margin-top: 4px;
+            letter-spacing: .08em;
+            text-transform: uppercase;
+        }
+
+        .reading .cap-edit {
+            font-family: 'IBM Plex Mono', monospace;
+            color: var(--text-dim);
+            font-size: 11px;
+            margin-top: 2px;
+        }
+
+        .reading .cap-edit input {
+            width: 26px;
+            background: transparent;
+            border: none;
+            border-bottom: 1px dotted var(--panel-line);
+            color: var(--text-dim);
+            font-family: inherit;
+            font-size: 11px;
+            text-align: center;
+        }
+
+        .move-caption {
+            text-align: center;
+            font-family: 'IBM Plex Mono', monospace;
+            font-size: 12px;
+            color: var(--amber);
+            min-height: 18px;
+            padding-bottom: 14px;
+            letter-spacing: .02em;
+        }
+
+        /* timeline */
+        .timeline {
+            margin-top: 20px;
+            display: flex;
+            gap: 8px;
+            overflow-x: auto;
+            padding: 4px 2px 14px;
+            scrollbar-width: thin;
+        }
+
+        .chip {
+            flex: 0 0 auto;
+            font-family: 'IBM Plex Mono', monospace;
+            font-size: 12px;
+            color: var(--text-dim);
+            background: var(--panel);
+            border: 1px solid var(--panel-line);
+            border-radius: 20px;
+            padding: 6px 12px;
+            cursor: pointer;
+            position: relative;
+            transition: border-color .15s, color .15s, background .15s;
+        }
+
+        .chip:hover {
+            border-color: var(--water-mid);
+            color: var(--text);
+        }
+
+        .chip.active {
+            background: var(--water-mid);
+            border-color: var(--water-mid);
+            color: #04121c;
+            font-weight: 600;
+        }
+
+        .chip.goal::after {
+            content: "●";
+            color: var(--ok);
+            font-size: 8px;
+            position: absolute;
+            top: -2px;
+            right: -2px;
+        }
+
+        .chip-arrow {
+            color: var(--panel-line);
+            align-self: center;
+            font-size: 11px;
+            flex: 0 0 auto;
+        }
+
+        /* io panel */
+        .io {
+            margin-top: 22px;
+            border: 1px solid var(--panel-line);
+            border-radius: 14px;
+            background: var(--panel);
+            overflow: hidden;
+        }
+
+        .io-tabs {
+            display: flex;
+            border-bottom: 1px solid var(--panel-line);
+        }
+
+        .io-tab {
+            flex: 1;
+            text-align: center;
+            padding: 10px;
+            font-family: 'IBM Plex Mono', monospace;
+            font-size: 11px;
+            letter-spacing: .08em;
+            text-transform: uppercase;
+            color: var(--text-dim);
+            cursor: pointer;
+            border-bottom: 2px solid transparent;
+        }
+
+        .io-tab.active {
+            color: var(--water-light);
+            border-bottom-color: var(--water-mid);
+        }
+
+        .io-body {
+            padding: 16px;
+            display: none;
+        }
+
+        .io-body.active {
+            display: block;
+        }
+
+        textarea {
+            width: 100%;
+            min-height: 90px;
+            background: #08111f;
+            border: 1px solid var(--panel-line);
+            border-radius: 8px;
+            color: var(--text);
+            font-family: 'IBM Plex Mono', monospace;
+            font-size: 12px;
+            padding: 10px;
+            resize: vertical;
+        }
+
+        .row {
+            display: flex;
+            gap: 8px;
+            align-items: center;
+            margin-top: 10px;
+            flex-wrap: wrap;
+        }
+
+        .ws-params {
+            display: flex;
+            gap: 18px;
+            flex-wrap: wrap;
+        }
+
+        .ws-param {
+            display: flex;
+            flex-direction: column;
+            gap: 4px;
+            font-family: 'IBM Plex Mono', monospace;
+            font-size: 11px;
+            color: var(--text-dim);
+            text-transform: uppercase;
+            letter-spacing: .06em;
+        }
+
+        .ws-param input {
+            width: 70px;
+            background: #08111f;
+            border: 1px solid var(--panel-line);
+            border-radius: 8px;
+            color: var(--water-light);
+            font-family: 'IBM Plex Mono', monospace;
+            font-size: 14px;
+            font-weight: 600;
+            padding: 7px 8px;
+            text-transform: none;
+            letter-spacing: 0;
+        }
+
+        .row input[type=text] {
+            flex: 1;
+            min-width: 180px;
+            background: #08111f;
+            border: 1px solid var(--panel-line);
+            border-radius: 8px;
+            color: var(--text);
+            font-family: 'IBM Plex Mono', monospace;
+            font-size: 12px;
+            padding: 9px 10px;
+        }
+
+        .dot {
+            width: 8px;
+            height: 8px;
+            border-radius: 50%;
+            background: var(--glass-dim);
+            display: inline-block;
+        }
+
+        .dot.on {
+            background: var(--ok);
+            box-shadow: 0 0 6px var(--ok);
+        }
+
+        .dot.err {
+            background: #e05a5a;
+            box-shadow: 0 0 6px #e05a5a;
+        }
+
+        .ws-status {
+            font-family: 'IBM Plex Mono', monospace;
+            font-size: 11px;
+            color: var(--text-dim);
+            display: flex;
+            align-items: center;
+            gap: 6px;
+        }
+
+        .ws-log {
+            margin-top: 10px;
+            max-height: 110px;
+            overflow-y: auto;
+            font-family: 'IBM Plex Mono', monospace;
+            font-size: 11px;
+            color: var(--text-dim);
+            background: #08111f;
+            border: 1px solid var(--panel-line);
+            border-radius: 8px;
+            padding: 8px 10px;
+        }
+
+        .ws-log div {
+            padding: 2px 0;
+            border-bottom: 1px dashed #16233a;
+        }
+
+        .modal-backdrop {
+            position: fixed;
+            inset: 0;
+            display: none;
+            align-items: center;
+            justify-content: center;
+            background: rgba(2, 10, 18, 0.68);
+            z-index: 1000;
+            padding: 20px;
+        }
+
+        .modal-backdrop.show {
+            display: flex;
+        }
+
+        .modal-card {
+            width: min(320px, 100%);
+            background: var(--panel);
+            border: 1px solid var(--panel-line);
+            border-radius: 12px;
+            padding: 20px 18px 16px;
+            box-shadow: 0 18px 48px rgba(0, 0, 0, 0.35);
+            text-align: center;
+        }
+
+        .modal-card h3 {
+            margin: 0 0 16px;
+            font-family: 'IBM Plex Sans', sans-serif;
+            font-size: 20px;
+            color: var(--text);
+        }
+
+        .hint {
+            font-size: 11px;
+            color: var(--text-dim);
+            margin-top: 8px;
+            line-height: 1.5;
+        }
+
+        code {
+            background: #08111f;
+            padding: 1px 5px;
+            border-radius: 4px;
+            color: var(--water-light);
+        }
+
+        footer {
+            margin-top: 22px;
+            font-family: 'IBM Plex Mono', monospace;
+            font-size: 10.5px;
+            color: #4A5C70;
+            text-align: center;
+            letter-spacing: .03em;
+        }
+    </style>
+</head>
+
+<body>
+    <div class="wrap">
+
+        <header>
+            <div class="title-block">
+                <div class="eyebrow">Unmarked containers — visualization</div>
+                <h1>Gauge <span class="cap" id="hdrCapA">5</span>L · <span class="cap" id="hdrCapB">8</span>L</h1>
+            </div>
+            <div class="goal-badge">
+                target <b>=</b> <input id="targetInput" type="number" min="0" value="6"> L in one of the two
+            </div>
+        </header>
+
+        <div class="controls">
+            <button class="btn" id="btnReset" title="Back to the start">⟲ start</button>
+            <button class="btn" id="btnPrev" title="Previous step">‹ prev.</button>
+            <button class="btn primary" id="btnPlay">▶ play</button>
+            <button class="btn" id="btnNext" title="Next step (animated)">next ›</button>
+            <span class="step-count" id="stepCount">step 0 / 0</span>
+            <div class="speed-wrap">
+                speed
+                <input type="range" id="speedRange" min="500" max="2600" step="100" value="1500">
+            </div>
+        </div>
+
+        <div class="stage-card">
+            <svg class="stage" id="stage" viewBox="0 0 900 470" xmlns="http://www.w3.org/2000/svg"></svg>
+            <div class="reading">
+                <div class="box">
+                    <div class="val" id="readA">0</div>
+                    <div class="lab">Container A</div>
+                    <div class="cap-edit">capacity <input id="capAInput" type="number" min="1" value="5"> L</div>
+                </div>
+                <div class="box">
+                    <div class="val" id="readB">0</div>
+                    <div class="lab">Container B</div>
+                    <div class="cap-edit">capacity <input id="capBInput" type="number" min="1" value="8"> L</div>
+                </div>
+            </div>
+            <div class="move-caption" id="moveCaption">&nbsp;</div>
+        </div>
+
+        <div class="timeline" id="timeline"></div>
+
+        <div class="io">
+            <div class="io-tabs">
+                <div class="io-tab active" data-tab="demo">Demo</div>
+                <div class="io-tab" data-tab="json">Manual JSON</div>
+                <div class="io-tab" data-tab="ws">WebSocket</div>
+            </div>
+
+            <div class="io-body active" data-tab="demo">
+                <p class="hint">The sequence provided in the request is preloaded. Click <b>play</b> to replay it, or choose another tab to load a different solution.</p>
+            </div>
+
+            <div class="io-body" data-tab="json">
+                <textarea id="jsonInput"
+                    spellcheck="false">[{"a":0,"b":0},{"a":0,"b":8},{"a":5,"b":3},{"a":0,"b":3},{"a":3,"b":0},{"a":3,"b":8},{"a":5,"b":6}]</textarea>
+                <div class="row">
+                    <button class="btn primary" id="btnLoadJson">load sequence</button>
+                </div>
+            </div>
+
+            <div class="io-body" data-tab="ws">
+                <div class="ws-params">
+                    <div class="ws-param">
+                        <label for="wsCapA">capacity A</label>
+                        <input type="number" id="wsCapA" min="1" value="5">
+                    </div>
+                    <div class="ws-param">
+                        <label for="wsCapB">capacity B</label>
+                        <input type="number" id="wsCapB" min="1" value="8">
+                    </div>
+                    <div class="ws-param">
+                        <label for="wsTarget">target</label>
+                        <input type="number" id="wsTarget" min="0" value="6">
+                    </div>
+                </div>
+                <div class="row">
+                    <!-- <input type="text" id="wsUrl" placeholder="ws://localhost:8080/solution"
+                        value="ws://localhost:8080"> -->
+                    <button class="btn primary" id="btnWsConnect">connect</button>
+                    <span class="ws-status"><span class="dot" id="wsDot"></span><span
+                            id="wsStatusText">disconnected</span></span>
+                </div>
+                <!-- <p class="hint">
+                    On connection, the parameters above are sent to the server in the form
+                    <code>{"capA":5,"capB":8,"target":6}</code> so it can compute the corresponding solution.
+                </p>
+                <p class="hint">
+                    Accepts either a single message <code>[{"a":0,"b":0}, ...]</code> (full sequence), or individual
+                    messages <code>{"a":..,"b":..}</code> sent over time — each received state is added to the timeline and
+                    animated automatically if it follows the last displayed state.
+                </p>
+                <div class="ws-log" id="wsLog"></div> -->
+            </div>
+        </div>
+
+        <footer>2 containers · N states · pouring animation computed on the client — algorithm and server out of scope</footer>
+    </div>
+
+    <div class="modal-backdrop" id="problemModal" aria-hidden="true">
+        <div class="modal-card" role="dialog" aria-modal="true" aria-labelledby="problemTitle">
+            <h3 id="problemTitle">Cannot solve the problem</h3>
+            <button class="btn primary" id="btnCloseModal">OK</button>
+        </div>
+    </div>
+
+    <script>
+        (function () {
+            "use strict";
+
+            /* ---------- state ---------- */
+            const S = {
+                steps: [{ a: 0, b: 0 }, { a: 0, b: 8 }, { a: 5, b: 3 }, { a: 0, b: 3 }, { a: 3, b: 0 }, { a: 3, b: 8 }, { a: 5, b: 6 }],
+                idx: 0,
+                capA: 5,
+                capB: 8,
+                target: 6,
+                playing: false,
+                speed: 1500,
+                busy: false,
+                ws: null
+            };
+
+            const $ = sel => document.querySelector(sel);
+            const svgNS = "http://www.w3.org/2000/svg";
+            const el = (tag, attrs = {}) => {
+                const n = document.createElementNS(svgNS, tag);
+                for (const k in attrs) n.setAttribute(k, attrs[k]);
+                return n;
+            };
+            const sleep = ms => new Promise(r => setTimeout(r, ms));
+
+            /* ---------- geometry ---------- */
+            const BASELINE = 388;
+            const BASE_H = 130, PER_L = 15, BASE_W = 128, PER_W = 4;
+            const CX_A = 300, CX_B = 620;
+
+            function jugGeo(cap, cx) {
+                const h = BASE_H + cap * PER_L;
+                const w = BASE_W + cap * PER_W;
+                return { x: cx - w / 2, w, h, top: BASELINE - h, bottom: BASELINE, cx };
+            }
+
+            let stage, gA, gB, waterA, waterB, streamGroup, dropGroup, tapA, tapB, drainA, drainB;
+
+            function buildStage() {
+                stage = $("#stage");
+                stage.innerHTML = "";
+
+                // defs
+                const defs = el("defs");
+                const gradWater = el("linearGradient", { id: "gradWater", x1: "0", y1: "0", x2: "0", y2: "1" });
+                gradWater.appendChild(el("stop", { offset: "0%", "stop-color": "var(--water-light)" }));
+                gradWater.appendChild(el("stop", { offset: "35%", "stop-color": "var(--water-mid)" }));
+                gradWater.appendChild(el("stop", { offset: "100%", "stop-color": "var(--water-deep)" }));
+                defs.appendChild(gradWater);
+                stage.appendChild(defs);
+
+                // table line
+                const table = el("line", { x1: 60, y1: BASELINE + 2, x2: 840, y2: BASELINE + 2, stroke: "var(--panel-line)", "stroke-width": 2 });
+                stage.appendChild(table);
+
+                gA = buildJug(S.capA, CX_A, "A", "5L".replace("5", S.capA));
+                gB = buildJug(S.capB, CX_B, "B", "8L".replace("8", S.capB));
+                stage.appendChild(gA.group);
+                stage.appendChild(gB.group);
+
+                waterA = gA.water; waterB = gB.water;
+                tapA = gA.tap; tapB = gB.tap;
+                drainA = gA.drain; drainB = gB.drain;
+
+                streamGroup = el("g", { id: "streamGroup" });
+                dropGroup = el("g", { id: "dropGroup" });
+                stage.appendChild(streamGroup);
+                stage.appendChild(dropGroup);
+            }
+
+            function buildJug(cap, cx, label) {
+                const g = jugGeo(cap, cx);
+                const group = el("g");
+
+                // clip path for the glass interior (rounded bottom)
+                const clipId = "clip" + label;
+                const defs = el("defs");
+                const clip = el("clipPath", { id: clipId });
+                clip.appendChild(el("path", { d: glassPath(g, true) }));
+                defs.appendChild(clip);
+                group.appendChild(defs);
+
+                // water rect, bottom anchored, height animated via style
+                const water = el("rect", {
+                    x: g.x + 3, width: g.w - 6, y: g.bottom, height: 0,
+                    fill: "url(#gradWater)", "clip-path": `url(#${clipId})`,
+                    class: "waterRect"
+                });
+                water.style.transition = "height 1.1s var(--ease), y 1.1s var(--ease)";
+                group.appendChild(water);
+
+                // glass outline
+                const glass = el("path", {
+                    d: glassPath(g, false), fill: "none",
+                    stroke: "var(--glass)", "stroke-width": 2.5, "stroke-linejoin": "round"
+                });
+                group.appendChild(glass);
+
+                // tick marks
+                const ticks = el("g");
+                for (let i = 1; i < cap; i++) {
+                    const y = g.bottom - (i / cap) * (g.h - 14);
+                    const tick = el("line", { x1: g.x + g.w - 2, y1: y, x2: g.x + g.w + 8, y2: y, stroke: "var(--glass-dim)", "stroke-width": 1.5 });
+                    ticks.appendChild(tick);
+                }
+                group.appendChild(ticks);
+
+                // jug name
+                const name = el("text", {
+                    x: g.cx, y: g.bottom + 26, "text-anchor": "middle", fill: "var(--text-dim)",
+                    class: "jug-name", "font-size": "13"
+                });
+                name.textContent = label;
+                group.appendChild(name);
+
+                // capacity label at rim
+                const capLab = el("text", {
+                    x: g.cx, y: g.top - 10, "text-anchor": "middle", fill: "var(--glass-dim)",
+                    class: "liter-label", "font-size": "11"
+                });
+                capLab.textContent = cap + "L max";
+                group.appendChild(capLab);
+
+                // tap above
+                const tap = el("g", { opacity: "0", transform: `translate(${g.cx},${g.top - 34})` });
+                tap.appendChild(el("rect", { x: -3, y: -14, width: 6, height: 14, fill: "var(--glass)" }));
+                tap.appendChild(el("circle", { cx: 0, cy: -16, r: 5, fill: "none", stroke: "var(--glass)", "stroke-width": 2 }));
+                group.appendChild(tap);
+
+                // drain basin below baseline
+                const drainX = g.cx;
+                const drain = el("g", { transform: `translate(${drainX},${BASELINE + 30})`, opacity: "0" });
+                drain.appendChild(el("path", { d: "M -16,-6 L 16,-6 L 10,10 L -10,10 Z", fill: "none", stroke: "var(--glass-dim)", "stroke-width": 2 }));
+                group.appendChild(drain);
+
+                return { group, water, geo: g, tap, drain };
+            }
+
+            function glassPath(g, forClip) {
+                const r = 10;
+                const { x, w, h, bottom } = g;
+                const top = g.top;
+                // simple beaker: straight sides, slightly rounded bottom corners
+                return `M ${x},${top} L ${x},${bottom - r} Q ${x},${bottom} ${x + r},${bottom}
+            L ${x + w - r},${bottom} Q ${x + w},${bottom} ${x + w},${bottom - r} L ${x + w},${top}`;
+            }
+
+            function setWater(waterEl, geo, liters, cap) {
+                const innerH = geo.h - 6;
+                const lh = Math.max(0, Math.min(1, liters / cap)) * innerH;
+                waterEl.style.height = lh + "px";
+                waterEl.style.setProperty("y", (geo.bottom - lh) + "px");
+                waterEl.setAttribute("y", geo.bottom - lh);
+                waterEl.setAttribute("height", lh);
+            }
+
+            /* ---------- render (no animation, instant) ---------- */
+            function renderInstant() {
+                const s = S.steps[S.idx] || { a: 0, b: 0 };
+                setWater(waterA, gA.geo, s.a, S.capA);
+                setWater(waterB, gB.geo, s.b, S.capB);
+                waterA.style.transition = "none"; waterB.style.transition = "none";
+                // force reflow then restore transition
+                void waterA.offsetWidth;
+                requestAnimationFrame(() => {
+                    waterA.style.transition = "height 1.1s var(--ease), y 1.1s var(--ease)";
+                    waterB.style.transition = "height 1.1s var(--ease), y 1.1s var(--ease)";
+                });
+                updateReadouts(s);
+                updateTimeline();
+                updateButtons();
+                $("#moveCaption").textContent = "\u00a0";
+            }
+
+            function updateReadouts(s) {
+                $("#readA").textContent = s.a;
+                $("#readB").textContent = s.b;
+                $("#readA").classList.toggle("hit", s.a === S.target);
+                $("#readB").classList.toggle("hit", s.b === S.target);
+                $("#stepCount").textContent = `step ${S.idx + 1} / ${S.steps.length - 1}`;
+            }
+
+            function updateButtons() {
+                $("#btnPrev").disabled = S.idx <= 0 || S.busy;
+                $("#btnNext").disabled = S.idx >= S.steps.length - 1 || S.busy;
+                $("#btnPlay").disabled = S.idx >= S.steps.length - 1 && !S.playing;
+            }
+
+            function updateTimeline() {
+                const tl = $("#timeline");
+                tl.innerHTML = "";
+                S.steps.forEach((s, i) => {
+                    if (i > 0) {
+                        const arrow = document.createElement("span");
+                        arrow.className = "chip-arrow"; arrow.textContent = "→";
+                        tl.appendChild(arrow);
+                    }
+                    const chip = document.createElement("div");
+                    chip.className = "chip" + (i === S.idx ? " active" : "") + ((s.a === S.target || s.b === S.target) ? " goal" : "");
+                    chip.textContent = `(${s.a};${s.b})`;
+                    chip.addEventListener("click", () => { if (S.busy) return; S.idx = i; renderInstant(); });
+                    tl.appendChild(chip);
+                });
+            }
+
+            /* ---------- move detection + animation ---------- */
+            function classify(prev, next) {
+                const da = next.a - prev.a, db = next.b - prev.b;
+                if (da !== 0 && db !== 0) return { type: "transfer", from: da < 0 ? "A" : "B", to: da < 0 ? "B" : "A" };
+                if (da === 0 && db !== 0) return { type: db > 0 ? "fillB" : "emptyB" };
+                if (db === 0 && da !== 0) return { type: da > 0 ? "fillA" : "emptyA" };
+                return { type: "none" };
+            }
+
+            async function animateTransition(prev, next) {
+                const move = classify(prev, next);
+                const dur = S.speed;
+
+                if (move.type === "fillA" || move.type === "fillB") {
+                    const isA = move.type === "fillA";
+                    const tap = isA ? tapA : tapB, water = isA ? waterA : waterB, geo = isA ? gA.geo : gB.geo, cap = isA ? S.capA : S.capB;
+                    const label = isA ? "A" : "B", val = isA ? next.a : next.b;
+                    $("#moveCaption").textContent = `filling ${label} up to ${val} L`;
+                    tap.style.transition = "opacity .2s"; tap.style.opacity = "1";
+                    const stream = el("rect", { x: geo.cx - 2, y: geo.top - 30, width: 4, height: 0, fill: "var(--water-light)", opacity: ".85" });
+                    streamGroup.appendChild(stream);
+                    stream.animate([{ height: "0px", y: geo.top - 30 }, { height: "30px", y: geo.top - 30 }], { duration: dur * 0.28, fill: "forwards", easing: "ease-out" });
+                    await sleep(dur * 0.15);
+                    setWater(water, geo, val, cap);
+                    await sleep(dur * 0.85);
+                    stream.remove();
+                    tap.style.opacity = "0";
+                }
+
+                else if (move.type === "emptyA" || move.type === "emptyB") {
+                    const isA = move.type === "emptyA";
+                    const drain = isA ? drainA : drainB, water = isA ? waterA : waterB, geo = isA ? gA.geo : gB.geo, cap = isA ? S.capA : S.capB;
+                    const label = isA ? "A" : "B";
+                    $("#moveCaption").textContent = `emptying ${label} (${isA ? prev.a : prev.b} L → 0)`;
+                    drain.style.transition = "opacity .2s"; drain.style.opacity = "1";
+                    const stream = el("rect", { x: geo.cx - 2, y: geo.bottom, width: 4, height: 0, fill: "var(--water-light)", opacity: ".85" });
+                    streamGroup.appendChild(stream);
+                    stream.animate([{ height: "0px" }, { height: "26px" }], { duration: dur * 0.8, fill: "forwards", easing: "ease-in" });
+                    setWater(water, geo, 0, cap);
+                    await sleep(dur);
+                    stream.remove();
+                    drain.style.opacity = "0";
+                }
+
+                else if (move.type === "transfer") {
+                    const fromIsA = move.from === "A";
+                    const src = fromIsA ? gA : gB, dst = fromIsA ? gB : gA;
+                    const srcWater = fromIsA ? waterA : waterB, dstWater = fromIsA ? waterB : waterA;
+                    const srcCap = fromIsA ? S.capA : S.capB, dstCap = fromIsA ? S.capB : S.capA;
+                    const srcVal = fromIsA ? next.a : next.b, dstVal = fromIsA ? next.b : next.a;
+                    const fromLabel = move.from, toLabel = move.to;
+                    const amount = Math.abs((fromIsA ? next.a - prev.a : next.b - prev.b));
+                    $("#moveCaption").textContent = `pouring from ${fromLabel} to ${toLabel} (${amount} L)`;
+
+                    // tilt source jug
+                    src.group.style.transition = "transform " + (dur * 0.25) + "ms var(--ease)";
+                    const tiltDeg = fromIsA ? 22 : -22;
+                    src.group.style.transformOrigin = `${src.geo.cx}px ${src.geo.bottom}px`;
+                    src.group.style.transform = `rotate(${tiltDeg}deg)`;
+
+                    await sleep(dur * 0.22);
+
+                    // pour stream path between spouts
+                    const spoutSrc = fromIsA
+                        ? { x: src.geo.x + src.geo.w * 0.92, y: src.geo.top + 18 }
+                        : { x: src.geo.x + src.geo.w * 0.08, y: src.geo.top + 18 };
+                    const rimDst = { x: dst.geo.cx, y: dst.geo.top - 2 };
+                    const midX = (spoutSrc.x + rimDst.x) / 2;
+                    const pathD = `M ${spoutSrc.x},${spoutSrc.y} Q ${midX},${Math.min(spoutSrc.y, rimDst.y) - 40} ${rimDst.x},${rimDst.y}`;
+
+                    const stream = el("path", { d: pathD, fill: "none", stroke: "var(--water-light)", "stroke-width": 4, "stroke-linecap": "round", opacity: "0" });
+                    streamGroup.appendChild(stream);
+                    const len = stream.getTotalLength ? stream.getTotalLength() : 200;
+                    stream.style.strokeDasharray = len;
+                    stream.style.strokeDashoffset = len;
+                    stream.animate([{ opacity: 0 }, { opacity: 1 }], { duration: 150, fill: "forwards" });
+                    stream.animate([{ strokeDashoffset: len }, { strokeDashoffset: 0 }], { duration: dur * 0.35, fill: "forwards", easing: "ease-out" });
+
+                    // droplets riding the path
+                    for (let i = 0; i < 4; i++) {
+                        const drop = el("circle", { r: 3.4, fill: "var(--water-light)" });
+                        drop.style.offsetPath = `path('${pathD}')`;
+                        drop.style.offsetRotate = "0deg";
+                        dropGroup.appendChild(drop);
+                        drop.animate(
+                            [{ offsetDistance: "0%", opacity: 0 }, { offsetDistance: "6%", opacity: 1 }, { offsetDistance: "96%", opacity: 1 }, { offsetDistance: "100%", opacity: 0 }],
+                            { duration: dur * 0.55, delay: i * 90, easing: "linear" }
+                        ).onfinish = () => drop.remove();
+                    }
+
+                    await sleep(dur * 0.15);
+                    // levels move together
+                    setWater(srcWater, src.geo, srcVal, srcCap);
+                    setWater(dstWater, dst.geo, dstVal, dstCap);
+                    await sleep(dur * 0.55);
+
+                    stream.animate([{ opacity: 1 }, { opacity: 0 }], { duration: 200, fill: "forwards" });
+                    await sleep(200);
+                    stream.remove();
+
+                    src.group.style.transform = "rotate(0deg)";
+                    await sleep(dur * 0.15);
+                }
+
+                updateReadouts(next);
+            }
+
+            /* ---------- navigation ---------- */
+            async function stepForward() {
+                if (S.busy || S.idx >= S.steps.length - 1) return;
+                S.busy = true; updateButtons();
+                const prev = S.steps[S.idx], next = S.steps[S.idx + 1];
+                await animateTransition(prev, next);
+                S.idx++;
+                updateTimeline();
+                S.busy = false; updateButtons();
+                $("#moveCaption").textContent = (S.steps[S.idx].a === S.target || S.steps[S.idx].b === S.target)
+                    ? `target reached: ${S.target} L!` : $("#moveCaption").textContent;
+                if (S.steps[S.idx].a === S.target || S.steps[S.idx].b === S.target) {
+                    $("#moveCaption").style.color = "var(--ok)";
+                } else {
+                    $("#moveCaption").style.color = "var(--amber)";
+                }
+            }
+
+            async function play() {
+                if (S.playing) return;
+                S.playing = true;
+                $("#btnPlay").textContent = "⏸ pause";
+                while (S.playing && S.idx < S.steps.length - 1) {
+                    await stepForward();
+                    if (!S.playing) break;
+                    await sleep(220);
+                }
+                S.playing = false;
+                $("#btnPlay").textContent = "▶ play";
+            }
+            function pause() { S.playing = false; $("#btnPlay").textContent = "▶ play"; }
+
+            /* ---------- events ---------- */
+            $("#btnPlay").addEventListener("click", () => S.playing ? pause() : play());
+            $("#btnNext").addEventListener("click", stepForward);
+            $("#btnPrev").addEventListener("click", () => { if (S.busy || S.idx <= 0) return; S.idx--; renderInstant(); });
+            $("#btnReset").addEventListener("click", () => { pause(); S.idx = 0; renderInstant(); });
+            $("#speedRange").addEventListener("input", e => S.speed = +e.target.value);
+
+            function setTarget(v) {
+                S.target = +v || 0;
+                $("#targetInput").value = S.target;
+                $("#wsTarget").value = S.target;
+                renderInstant();
+            }
+            function setCapacities(a, b) {
+                S.capA = Math.max(1, +a || 1);
+                S.capB = Math.max(1, +b || 1);
+                $("#capAInput").value = S.capA;
+                $("#capBInput").value = S.capB;
+                $("#wsCapA").value = S.capA;
+                $("#wsCapB").value = S.capB;
+                $("#hdrCapA").textContent = S.capA;
+                $("#hdrCapB").textContent = S.capB;
+                buildStage();
+                renderInstant();
+            }
+
+            $("#targetInput").addEventListener("change", e => setTarget(e.target.value));
+            $("#wsTarget").addEventListener("change", e => setTarget(e.target.value));
+            $("#capAInput").addEventListener("change", e => setCapacities(e.target.value, S.capB));
+            $("#capBInput").addEventListener("change", e => setCapacities(S.capA, e.target.value));
+            $("#wsCapA").addEventListener("change", e => setCapacities(e.target.value, S.capB));
+            $("#wsCapB").addEventListener("change", e => setCapacities(S.capA, e.target.value));
+
+            /* tabs */
+            document.querySelectorAll(".io-tab").forEach(tab => {
+                tab.addEventListener("click", () => {
+                    document.querySelectorAll(".io-tab").forEach(t => t.classList.remove("active"));
+                    document.querySelectorAll(".io-body").forEach(t => t.classList.remove("active"));
+                    tab.classList.add("active");
+                    document.querySelector(`.io-body[data-tab="${tab.dataset.tab}"]`).classList.add("active");
+                });
+            });
+
+            function loadSequence(arr) {
+                if (!Array.isArray(arr) || !arr.length) return false;
+                const clean = arr.map(o => ({ a: +o.a || 0, b: +o.b || 0 }));
+                pause();
+                S.steps = clean;
+                S.idx = 0;
+                renderInstant();
+                return true;
+            }
+
+            $("#btnLoadJson").addEventListener("click", () => {
+                try {
+                    const data = JSON.parse($("#jsonInput").value);
+                    if (!loadSequence(data)) alert("Invalid JSON: expected an array of objects {a,b}.");
+                } catch (err) {
+                    alert("Unreadable JSON: " + err.message);
+                }
+            });
+
+            /* ---------- websocket ---------- */
+            function showProblemModal() {
+                const modal = $("#problemModal");
+                if (modal) modal.classList.add("show");
+            }
+
+            function hideProblemModal() {
+                const modal = $("#problemModal");
+                if (modal) modal.classList.remove("show");
+            }
+
+            $("#btnCloseModal").addEventListener("click", hideProblemModal);
+            $("#problemModal").addEventListener("click", e => {
+                if (e.target === $("#problemModal")) hideProblemModal();
+            });
+
+            function wsLog(msg) {
+                // const line = document.createElement("div");
+                // const t = new Date().toLocaleTimeString();
+                // line.textContent = `[${t}] ${msg}`;
+                // const log = $("#wsLog");
+                // log.appendChild(line);
+                // log.scrollTop = log.scrollHeight;
+            }
+
+            function setWsStatus(state) {
+                // const dot = $("#wsDot"), txt = $("#wsStatusText"), btn = $("#btnWsConnect");
+                // dot.className = "dot" + (state === "on" ? " on" : state === "err" ? " err" : "");
+                // if (state === "on") { txt.textContent = "connecté"; btn.textContent = "déconnecter"; }
+                // else if (state === "err") { txt.textContent = "erreur de connexion"; btn.textContent = "connecter"; }
+                // else { txt.textContent = "déconnecté"; btn.textContent = "connecter"; }
+            }
+
+            $("#btnWsConnect").addEventListener("click", async () => {
+                // Si une requête est déjà en cours, on annule (optionnel)
+                if (S.busy) return;
+
+                const url = "http://localhost/rec/bridge.php";
+                const params = { capA: S.capA, capB: S.capB, target: S.target };
+
+                try {
+                    setWsStatus("on");
+                    wsLog("envoi de la requête à " + url + " …");
+                    wsLog("envoyé : " + JSON.stringify(params));
+
+                    const response = await fetch(url, {
+                        method: "POST",
+                        headers: {
+                            "Content-Type": "application/json"
+                        },
+                        body: JSON.stringify(params)
+                    });
+
+                    if (!response.ok) {
+                        throw new Error("HTTP error " + response.status);
+                    }
+
+                    const data = await response.json();
+                    wsLog("reçu : " + JSON.stringify(data).slice(0, 120));
+
+                    // Traitement de la réponse JSON
+                    if (Array.isArray(data)) {
+                        if (data.length === 0) {
+                            showProblemModal();
+                            setWsStatus("err");
+                            return;
+                        }
+                        loadSequence(data);
+                        setWsStatus("off");
+                    } else if (data && typeof data.a !== "undefined" && typeof data.b !== "undefined") {
+                        const wasLast = S.idx === S.steps.length - 1;
+                        S.steps.push({ a: +data.a || 0, b: +data.b || 0 });
+                        updateTimeline();
+                        updateButtons();
+                        if (wasLast && !S.busy) stepForward();
+                        setWsStatus("off");
+                    }
+
+                } catch (err) {
+                    setWsStatus("err");
+                    wsLog("échec : " + err.message);
+                }
+            });
+
+            /* ---------- init ---------- */
+            buildStage();
+            renderInstant();
+        })();
+    </script>
+</body>
+
+</html>
