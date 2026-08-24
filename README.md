@@ -5,8 +5,7 @@ Simple Java project that computes/solves a water jug (solver) problem. The repos
 ## Contents
 
 - client/: Static frontend files (open `client/index.html` in a browser).
-- server/: Build and run helpers and runtime `bin/` files.
-- server/src/: Java source code.
+- server/: Build and run. Source code in src/
 - rec/: The php bridge between client and server
 
 Top-level layout:
@@ -18,14 +17,9 @@ server/
   compile.sh
   run.sh
   bin/
-src/
-  algo/
-    Solver.java
-  main/
-    Main.java
-  utils/
-    Node.java
-    State.java
+  src/
+rec/
+  bridge.php
 ```
 
 ## Prerequisites
@@ -50,16 +44,8 @@ cd server
 Run:
 
 ```bash
-cd server
+cd server # if you're not inside the server folder yet
 ./run.sh
-```
-
-If you prefer to compile and run manually from `src/`:
-
-```bash
-mkdir -p server/bin
-javac -d server/bin src/main/Main.java src/algo/Solver.java src/utils/*.java
-java -cp server/bin main.Main
 ```
 
 ## Client
